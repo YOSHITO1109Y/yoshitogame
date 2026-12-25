@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>裏通りガレージ</title>
+<meta name="claude:search" content="車の修理とカスタムの店を14日間経営するブラウザゲーム。パーツを仕入れ、故障を直し、速さ・燃費・安全・見た目の要望に合わせて車を仕上げ、試運転で仕上がりを確かめ、請求額を決めて利益と評判を伸ばす。青い整備工場と白い伝票の見た目。経営シミュレーション、タイクーンゲーム。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>[hidden]{display:none!important}
+
+:root{color-scheme:light;--blue:#1d5a96;--deep:#123d68;--paper:#fff;--ink:#14212e;--sub:#51606e;--line:#d5d9dc;--red:#cf3229;--yel:#f8c933;--ok:#1b6f9c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--blue);color:var(--ink);font:500 16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.big{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400}
+button{font:inherit;font-weight:700;color:inherit;border:0;border-radius:8px;min-height:44px;padding:8px 14px;background:#e8ebed;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--red);color:#fff}button.yl{background:var(--yel);color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}button:active:not(:disabled){transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--deep);color:#fff;display:flex;align-items:center;gap:6px 16px;padding:8px 16px;flex-wrap:wrap}
+header h1{font-size:18px;line-height:1.1;margin-right:auto}
+header div{font-size:13px;line-height:1.2}header b{display:block;font-size:17px;font-weight:900}
+header button{background:transparent;color:#fff;padding:4px 8px;font-size:13px;text-decoration:underline}
+#app{flex:1;display:flex;flex-direction:column;min-height:0}
+#scene{position:relative;flex:none;height:clamp(150px,27vh,250px);background:#f3ead6;overflow:hidden}
+#art>svg{width:100%;height:100%;display:block}
+#hint{position:absolute;left:12px;right:12px;top:8px;margin:auto;max-width:560px;background:var(--paper);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:700;line-height:1.4;box-shadow:0 2px 0 #0003}
+#pop{position:absolute;left:50%;top:48%;transform:translateX(-50%);font:400 22px "Dela Gothic One",sans-serif;color:var(--red);background:var(--yel);padding:2px 14px;border-radius:6px;opacity:0;pointer-events:none;white-space:nowrap}
+#pop.on{animation:pop 1.3s ease-out}@keyframes pop{0%{opacity:0;margin-top:20px}15%,70%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-24px}}
+.work .wrench{animation:tw .18s 4 alternate}@keyframes tw{to{transform:rotate(-24deg)}}
+.smoke{animation:sm 2.4s infinite ease-out}@keyframes sm{from{transform:translateY(0);opacity:.75}to{transform:translateY(-22px);opacity:0}}
+#side{flex:1;display:flex;flex-direction:column;min-height:0}
+main{flex:1;overflow-y:auto;padding:14px 16px 24px;overscroll-behavior:contain}
+nav{display:grid;grid-template-columns:repeat(4,1fr) 1.25fr;background:var(--deep);gap:4px;padding:6px 8px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
+nav button{background:transparent;color:#fff;padding:6px 2px;font-size:14px;border-radius:6px;position:relative}
+nav button[aria-current=true]{background:#fff;color:var(--deep)}nav .go{background:var(--red)}
+nav i{position:absolute;top:2px;right:6px;background:var(--yel);color:var(--ink);font:700 13px/18px sans-serif;min-width:18px;border-radius:9px}
+.t{color:#fff;font-size:20px;margin:18px 0 8px}.t:first-child{margin-top:0}.lead{color:#fff;font-size:14px;margin-bottom:10px}
+.slip{background:var(--paper);border-radius:6px;padding:14px;margin-bottom:12px;box-shadow:0 3px 0 #0b2b4b}
+.who{display:flex;gap:12px;align-items:center}.who>svg{width:56px;height:56px;flex:none;border-radius:50%}
+.who h3{font-size:17px;font-weight:900;line-height:1.3}.sm{font-size:14px;color:var(--sub)}
+.say{margin:10px 0;font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tags span{font-size:13px;font-weight:700;background:#eceeef;border-radius:4px;padding:2px 8px}
+.tags .bad{background:#fbdcd9;color:#8f1a13}.tags .up{background:#d9ebf6;color:#0d4a73}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.yen{font-size:20px;font-weight:900}
+.mini{width:104px;flex:none}
+.bays{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:3px}
+.bays button{flex:1 0 104px;background:#fff;padding:4px 8px 6px;font-size:13px;line-height:1.3;opacity:.72}.bays button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 3px var(--yel)}
+.bays svg{display:block;width:84px;margin:auto}.bays .no{border:2px dashed #ffffff88;border-radius:8px;flex:1 0 104px;color:#fff;font-size:13px;display:grid;place-items:center;min-height:70px}
+.st{display:grid;grid-template-columns:44px 1fr 84px;gap:10px;align-items:center;font-size:14px;font-weight:700;margin:7px 0}
+.bar{height:14px;background:#e3e6e8;border-radius:3px;position:relative}.bar b{position:absolute;inset:0 auto 0 0;background:#8b98a3;border-radius:3px;transition:width .35s}
+.bar.g b{background:var(--red)}.bar.g.ok b{background:var(--ok)}.bar u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.st span:last-child{text-align:right}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.slots button{text-align:left;padding:8px 10px;line-height:1.35;font-size:14px}.slots small{display:block;font-size:13px;font-weight:500;color:var(--sub)}
+.slots .brk{background:#fbdcd9;box-shadow:inset 0 0 0 2px var(--red)}.slots .brk small{color:#8f1a13;font-weight:700}.slots .new{background:#d9ebf6}
+.part{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:center}.part>div{flex:1}.part:first-of-type{border-top:0}
+.part h3{font-size:16px;line-height:1.35}.part .tags{margin:4px 0 0}.part button{flex:none;font-size:14px;line-height:1.25}
+.seg{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.seg button{flex:none;background:#ffffff26;color:#fff;font-size:14px;padding:6px 12px}.seg button[aria-pressed=true]{background:var(--yel);color:var(--ink)}
+dialog{border:0;padding:0;width:min(560px,100%);max-width:100%;max-height:88dvh;margin:auto auto 0;border-radius:14px 14px 0 0;color:var(--ink);background:#fff;overscroll-behavior:contain}
+dialog::backdrop{background:#0b2036bb}dialog>div{padding:18px 16px max(18px,env(safe-area-inset-bottom,0px))}
+dialog h2{font-size:22px;line-height:1.25;margin-bottom:8px}dialog p{margin:6px 0}dialog .acts{display:flex;gap:8px;margin-top:16px}dialog .acts button{flex:1}
+dialog ol{padding-left:1.4em;margin:8px 0}dialog li{margin:5px 0}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.stars{font-size:28px;letter-spacing:2px;color:#b07a00;line-height:1.2}
+.sr{position:relative;display:inline-block;color:#d9dcdf;white-space:nowrap}.sr i{position:absolute;left:0;overflow:hidden;color:#e0a100;font-style:normal}
+.td{position:relative;height:210px;margin:10px -16px;overflow:hidden;background:#9bd4ee;touch-action:none;user-select:none;-webkit-user-select:none}
+.td>*{position:absolute}.td .hill{inset:46px 0 auto;height:74px}.td .town{inset:64px 0 auto;height:56px}.td .walk{left:0;right:0;top:118px;height:12px;background:#d8d2c2}.td .road{left:0;right:0;top:130px;bottom:0;background:#4b5560}
+.td .dash{left:0;right:0;top:163px;height:4px;background:repeating-linear-gradient(90deg,#fff 0 30px,#fff0 30px 60px)}
+.td .line{top:130px;bottom:0;width:12px;left:0;background:#fff}.td .sg{top:84px;left:0;background:var(--deep);color:#fff;font:700 13px/22px sans-serif;padding:0 8px;border-radius:3px}
+.td .cr{left:0;width:116px}.td .gh{top:92px;opacity:.5}.td .me{top:142px}.td .fan{left:0;top:88px;width:22px}.td .fan.up{animation:hop .4s infinite alternate}@keyframes hop{to{margin-top:-9px}}
+.td .gl{left:8px;top:134px;color:#fff;font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap}
+.trk{position:relative;height:34px;margin:8px 0}.trk::before{content:"";position:absolute;inset:14px 0 auto;height:6px;background:#dfe3e6;border-radius:3px}
+.trk i{position:absolute;top:7px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--red)}.trk b{position:absolute;top:2px;width:4px;height:30px;margin-left:-2px;background:var(--ink)}.trk u{position:absolute;top:9px;width:4px;height:16px;margin-left:-2px;background:#e0a100}
+.pad{width:100%;min-height:72px;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pad.on{background:#8f1a13}
+.cmp{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr;gap:4px 10px;margin-top:12px}.cmp>*{border-top:1px solid var(--line);padding:5px 0}.cmp b{text-align:right}
+.led{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:6px 0}
+.lane{position:relative;height:50px;border-bottom:2px dashed #aab2b8;font-size:13px}.lane svg{position:absolute;width:84px;bottom:0;left:0;animation:run 2.4s cubic-bezier(.3,.1,.4,1) both}
+.lane span{position:absolute;top:0;left:0}@keyframes run{from{left:0}}
+@media(max-width:600px){header h1{flex:1 0 60%}header button{order:1;min-height:32px}header div{order:2;flex:1 0 auto}}
+@media(min-width:600px){dialog{margin:auto;border-radius:14px}}
+@media(min-width:900px){#app{flex-direction:row}#scene{flex:1;height:auto}#side{flex:0 0 500px}header h1{font-size:22px}}
+</style>
+<header id="top"></header>
+<div id="app">
+<section id="scene" aria-label="ガレージ"><div id="art" style="position:absolute;inset:0"></div><div id="hint" role="status"></div><div id="pop" aria-hidden="true"></div></section>
+<div id="side"><main id="main"></main><nav id="nav" aria-label="メニュー"></nav></div>
+</div>
+<dialog id="dlg"><div id="dl"></div></dialog>
+<script>
+/* ========== データ（数値を変えるとバランスを調整できます） ========== */
+const STAT={spd:'速さ',eco:'燃費',safe:'安全',sty:'見た目'};
+const SLOT={eng:'エンジン',tire:'タイヤ',brk:'ブレーキ',sus:'足回り',exh:'吸排気',body:'外装'};
+const BROKEN={eng:{spd:-12,eco:-8},tire:{safe:-10,eco:-5},brk:{safe:-14},sus:{safe:-7,sty:-4},exh:{eco:-7,spd:-5},body:{sty:-14}};
+const FAULT={eng:'異音がする',tire:'溝がない',brk:'効きが悪い',sus:'オイル漏れ',exh:'排気漏れ',body:'へこみとサビ'};
+// lv: 解放される店ランク, h: 作業時間, e: 効果
+const PARTS=[
+ {id:'eng0',s:'eng',n:'純正プラグとベルト',p:18000,h:1.5,lv:0,e:{}},
+ {id:'eng1',s:'eng',n:'エコ制御ユニット',p:42000,h:2,lv:0,e:{eco:16,spd:-4}},
+ {id:'eng2',s:'eng',n:'ターボキット',p:95000,h:4,lv:1,e:{spd:26,eco:-12,safe:-4}},
+ {id:'eng3',s:'eng',n:'ハイブリッド化キット',p:140000,h:5,lv:3,e:{eco:26,spd:8}},
+ {id:'tire0',s:'tire',n:'標準タイヤ',p:16000,h:1,lv:0,e:{}},
+ {id:'tire1',s:'tire',n:'省燃費タイヤ',p:28000,h:1,lv:0,e:{eco:10,safe:-2}},
+ {id:'tire2',s:'tire',n:'ハイグリップタイヤ',p:44000,h:1,lv:1,e:{spd:10,safe:8,eco:-6}},
+ {id:'tire3',s:'tire',n:'全天候タイヤ',p:34000,h:1,lv:0,e:{safe:14,eco:-2}},
+ {id:'brk0',s:'brk',n:'純正パッド',p:10000,h:1,lv:0,e:{}},
+ {id:'brk1',s:'brk',n:'強化パッド',p:26000,h:1,lv:0,e:{safe:12}},
+ {id:'brk2',s:'brk',n:'大径ブレーキ',p:68000,h:2,lv:2,e:{safe:20,spd:5,sty:6}},
+ {id:'sus0',s:'sus',n:'純正ダンパー',p:20000,h:1.5,lv:0,e:{}},
+ {id:'sus1',s:'sus',n:'ローダウンサス',p:38000,h:2,lv:0,e:{spd:7,sty:12,safe:-4}},
+ {id:'sus2',s:'sus',n:'しなやかダンパー',p:40000,h:2,lv:1,e:{safe:10,eco:3}},
+ {id:'sus3',s:'sus',n:'フルタップ車高調',p:82000,h:2.5,lv:2,e:{spd:12,safe:10,sty:8}},
+ {id:'exh0',s:'exh',n:'純正マフラー',p:14000,h:1,lv:0,e:{}},
+ {id:'exh1',s:'exh',n:'低抵抗エアクリーナー',p:22000,h:.5,lv:0,e:{spd:5,eco:6}},
+ {id:'exh2',s:'exh',n:'スポーツマフラー',p:48000,h:1.5,lv:0,e:{spd:14,sty:6,eco:-5}},
+ {id:'body0',s:'body',n:'純正パネル',p:15000,h:1.5,lv:0,e:{}},
+ {id:'body1',s:'body',n:'全塗装',p:36000,h:3,lv:0,e:{sty:18}},
+ {id:'body2',s:'body',n:'エアロパーツ',p:58000,h:2.5,lv:1,e:{sty:14,spd:8}},
+ {id:'body3',s:'body',n:'軽量パネル',p:76000,h:3,lv:3,e:{spd:12,eco:10,safe:-4}}];
+const P=Object.fromEntries(PARTS.map(x=>[x.id,x]));
+const COMBO=[
+ {id:'c1',n:'省エネ三点盛り',need:['eng1','tire1','exh1'],e:{eco:10},hint:'燃費に効く部品を3か所'},
+ {id:'c2',n:'家族の安心仕様',need:['tire3','brk1','sus2'],e:{safe:12},hint:'雨の日もゆったり止まれる足元'},
+ {id:'c3',n:'夜の主役',need:['body1','sus1','exh2'],e:{sty:12,spd:3},hint:'低く、塗って、鳴らす'},
+ {id:'c4',n:'峠スペシャル',need:['tire2','sus3','exh2'],e:{spd:12},hint:'曲がれる足と、いい音'},
+ {id:'c5',n:'風切り仕様',need:['eng2','body2','brk2'],e:{spd:8,safe:8},hint:'過給した力を空力と制動で受け止める'},
+ {id:'c6',n:'未来仕様',need:['eng3','body3','tire1'],e:{eco:14,spd:5},hint:'電気の力と、軽さと、転がりやすさ'}];
+const CARS={
+ kei:{n:'マメタ',k:'軽',v:80000,b:{spd:22,eco:60,safe:38,sty:26},d:'M18 82L18 38Q19 22 36 20L148 20Q160 20 168 34L180 50 206 55Q217 58 217 70L217 82Z',w:'M30 46L32 30 82 30 82 46ZM89 46L89 30 144 30Q152 30 157 37L163 46Z'},
+ hatch:{n:'ピコット',k:'小型車',v:110000,b:{spd:34,eco:54,safe:42,sty:38},d:'M22 82L20 56Q22 46 34 42L54 24Q60 20 70 20L130 20Q140 20 148 27L172 48 206 54Q220 58 220 70L220 82Z',w:'M48 46L64 29 100 29 100 46ZM107 46L107 29 130 29Q137 29 143 34L156 46Z'},
+ sedan:{n:'ミナト',k:'セダン',v:130000,b:{spd:38,eco:45,safe:48,sty:35},d:'M12 82Q9 60 20 54L58 50 84 29Q91 24 101 24L138 24Q147 24 153 29L178 50 212 56Q227 60 227 72L227 82Z',w:'M72 50L91 33 114 33 114 50ZM121 50L121 33 138 33Q144 33 149 38L163 50Z'},
+ van:{n:'ハコブネ',k:'バン',v:150000,b:{spd:28,eco:36,safe:42,sty:25},d:'M12 82L12 28Q12 14 26 14L168 14Q178 14 184 24L204 52 220 58Q227 62 227 72L227 82Z',w:'M24 46L24 25 84 25 84 46ZM91 46L91 25 134 25 134 46ZM141 46L141 25 166 25Q173 25 177 31L187 46Z'},
+ suv:{n:'イワナミ',k:'四駆',v:190000,b:{spd:38,eco:32,safe:55,sty:45},d:'M14 80L14 46Q15 35 26 32L50 18 140 18Q149 18 155 25L174 44 214 48Q225 50 225 62L225 80Z',w:'M38 44L56 27 94 27 94 44ZM101 44L101 27 138 27Q144 27 148 32L158 44Z'},
+ coupe:{n:'カゼマル',k:'クーペ',v:240000,b:{spd:52,eco:32,safe:44,sty:52},d:'M10 82Q7 61 22 56L52 52Q84 29 114 29Q138 29 164 52L206 60Q231 64 231 75L228 82Z',w:'M68 52Q88 37 110 37L110 52ZM117 52L117 37Q134 38 149 52Z'}};
+const COL=['#d8483e','#f2b631','#e9ecee','#6b7580','#2f86c5','#ee8a3c','#f3a6b4','#23303d'];
+const PEOPLE=[
+ {id:'haruto',n:'ハルト',r:'大学生',w:['spd'],c:['hatch','coupe'],b:.95,sk:'#f3c9a3',hr:'#3a2a20',sh:'#d8483e',f:0,q:['初めての愛車、もっとキビキビ走らせたいんです！','信号からのスタートで置いていかれるの、卒業したくて。']},
+ {id:'midori',n:'ミドリ',r:'配達員',w:['eco'],c:['kei','van'],b:1,sk:'#eebd94',hr:'#5b3a22',sh:'#2f86c5',f:1,q:['一日200キロ走るの。燃料代をなんとかして！','給油の回数を減らせたら、昼ごはんが豪華になるのよ。']},
+ {id:'sato',n:'サトウ',r:'3児の父',w:['safe'],c:['van','suv'],b:1.05,sk:'#e8b48a',hr:'#23211f',sh:'#6b7580',f:0,q:['家族を乗せるんで、とにかく安全第一でお願いします。','雪の日に実家へ帰るんです。しっかり止まる車に。']},
+ {id:'rei',n:'レイ',r:'写真家',w:['sty'],c:['coupe','sedan'],b:1.1,sk:'#f6d3b3',hr:'#7c4a8c',sh:'#23303d',f:1,q:['被写体になる車にしてほしいな。','走る速さはいいの。停まってる姿がきれいなら。']},
+ {id:'genzo',n:'ゲンゾウ',r:'元走り屋',w:['spd','safe'],c:['coupe','sedan'],b:1.15,sk:'#dca77b',hr:'#c9ced2',sh:'#7a2b22',f:0,q:['速いだけの車は半人前だ。止まれてこそよ。','久しぶりに朝の峠へ行く。仕上げてくれ。']},
+ {id:'nana',n:'ナナ',r:'新米ドライバー',w:['safe','eco'],c:['kei','hatch'],b:.92,sk:'#f8d5b8',hr:'#8a4f2a',sh:'#f2b631',f:1,q:['免許とりたてです…こわくない車にしてください！','安心で、お財布にもやさしいのが理想です。']},
+ {id:'masato',n:'マサト',r:'営業マン',w:['eco','spd'],c:['sedan','hatch'],b:1.05,sk:'#efc19a',hr:'#1d1d1d',sh:'#1d5a96',f:0,q:['高速移動が多くて。合流でもたつかず、燃費もいいと助かります。','次の商談に間に合う車を、経費の範囲で。']},
+ {id:'yuzu',n:'ユズ',r:'雑貨店主',w:['sty','eco'],c:['kei','van'],b:1,sk:'#f3cba8',hr:'#d08a4e',sh:'#ee8a3c',f:1,q:['お店の看板になる、かわいい車にしたいの。','見た目は大事。でも仕入れで毎日走るのよね。']}];
+const PP=Object.fromEntries(PEOPLE.map(p=>[p.id,p]));
+const UP=[
+ {id:'shelf',n:'大きな部品棚',p:30000,d:'在庫の上限が8個から16個に'},
+ {id:'sign',n:'光る看板',p:50000,d:'毎日の来客が1人増える'},
+ {id:'scan',n:'故障診断機',p:60000,d:'隠れた故障が預かった時点でわかる'},
+ {id:'tool',n:'電動工具一式',p:90000,d:'すべての作業時間が25%短くなる'},
+ {id:'deal',n:'問屋と専属契約',p:100000,d:'新品パーツがいつでも10%引き'},
+ {id:'mech',n:'整備士を雇う',p:90000,d:'1日の作業時間が6時間増える。給料は1日¥12,000'},
+ {id:'bay',n:'3台目のリフト',p:140000,d:'同時に預かれる車が3台に'},
+ {id:'booth',n:'塗装ブース',p:120000,d:'外装の部品の「見た目」効果が1.5倍'}];
+const RANK=[{n:'無名の店',r:0},{n:'近所で評判',r:8},{n:'街の人気店',r:22},{n:'名の知れた店',r:42},{n:'伝説のガレージ',r:70}];
+const NEWS=[
+ {t:'初雪の予報。タイヤの値段が上がっています。',s:'tire',m:1.4},{t:'タイヤ問屋が在庫一掃セール中。',s:'tire',m:.65},
+ {t:'人気レース番組の影響で、吸排気パーツが品薄。',s:'exh',m:1.35},{t:'エンジン部品の新工場が稼働。値下がりしています。',s:'eng',m:.7},
+ {t:'足回りメーカーが創業祭。サスペンションが安い日。',s:'sus',m:.68},{t:'塗料が値上がり。外装は今日は高めです。',s:'body',m:1.35},
+ {t:'ブレーキ部品が大量入荷。今日が買いどき。',s:'brk',m:.65},{t:'商店街のお祭り。お客さんが多い日です。',c:2},{t:'朝から大雨。お客さんは少なめです。',c:-1}];
+const CONTEST=['eco','spd','sty','spd'],CNAME={eco:'エコラン大会',spd:'タイムアタック',sty:'ドレスアップ品評会'};
+const LAST=14,KEY='uradori-garage-v1';
+/* ========== 計算 ========== */
+let S;
+const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)],yen=n=>(n<0?'-':'')+'¥'+Math.abs(Math.round(n)).toLocaleString('ja-JP'),r1k=n=>Math.round(n/1000)*1000;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const lvl=()=>{let l=0;RANK.forEach((r,i)=>{if(S.rep>=r.r)l=i});return l};
+const has=u=>!!S.up[u],maxH=()=>has('mech')?16:10,cap=()=>has('shelf')?16:8,bays=()=>has('bay')?3:2;
+const hrs=h=>has('tool')?Math.max(.5,Math.round(h*1.5)/2):h;
+const price=id=>Math.round(P[id].p*(S.mk[id]||1)*(has('deal')?.9:1)/100)*100;
+const week=()=>Math.ceil(S.day/7),rent=w=>60000+(w-1)*35000,theme=()=>(S.ths||CONTEST)[(week()-1)%(S.ths||CONTEST).length];
+function eff(id,q){const e={...P[id].e};for(const k in e){if(e[k]>0)e[k]*=q}if(P[id].s==='body'&&e.sty&&has('booth'))e.sty*=1.5;return e}
+const combos=c=>COMBO.filter(k=>k.need.every(id=>c.sl[P[id].s].id===id));
+function stats(c,clean){const o={...CARS[c.t].b},add=e=>{for(const k in e)o[k]+=e[k]};
+ for(const s in SLOT){const x=c.sl[s];if(x.id)add(eff(x.id,x.q));if(x.br&&!clean)add(BROKEN[s])}
+ combos(c).forEach(k=>add(k.e));for(const k in o)o[k]=Math.max(1,Math.round(o[k]));return o}
+function newCar(t,nf,ph){const c={t,col:pick(COL),sl:{},chk:false};for(const s in SLOT)c.sl[s]={id:null,q:1,br:false,hid:false};
+ const f=shuffle(Object.keys(SLOT));f.slice(0,nf).forEach(s=>c.sl[s].br=true);if(R()<ph)c.sl[f[nf]].hid=true;return c}
+const faults=c=>Object.keys(SLOT).filter(s=>c.sl[s].br),hidden=c=>Object.keys(SLOT).filter(s=>c.sl[s].hid);
+function newOffer(){const L=lvl(),busy=[...S.offers,...S.jobs].map(o=>o.who);const pool=PEOPLE.filter(p=>!busy.includes(p.id));if(!pool.length)return null;
+ const p=pick(pool),hearts=S.love[p.id]||0,c=newCar(pick(p.c),ri(1,2),.28),goals={};let cost=0,h=0;const used=new Set();
+ if(R()>(L?.12:.25)){const n=Math.min(5,1+ri(0,1)+Math.floor(R()*(L+.6)));const sim=JSON.parse(JSON.stringify(c));
+  const wants=p.w.length>1&&n<2?[pick(p.w)]:p.w;
+  for(let i=0;i<n;i++){const w=wants[i%wants.length];const o=PARTS.filter(x=>x.lv<=L&&!used.has(x.s)&&(x.e[w]||0)>=5&&wants.every(z=>(x.e[z]||0)>-5));if(!o.length)continue;const x=pick(o);used.add(x.s);sim.sl[x.s].id=x.id;cost+=x.p;h+=x.h}
+  const a=stats(sim,true),b=stats(c,true);for(const w of wants)if(a[w]>b[w])goals[w]=Math.max(b[w]+2,Math.floor(a[w]*.98))}
+ for(const s of faults(c))if(!used.has(s)){cost+=PARTS.find(x=>x.s===s).p;h+=1.3}
+ const budget=r1k((cost*1.12+h*4200+9000)*p.b*(1+hearts*.05)*(.95+R()*.15));
+ return{id:++S.seq,who:p.id,c,goals,budget,q:Object.keys(goals).length?pick(p.q):pick(['調子が悪くて。とにかく元どおりに直してほしいです。','今日は修理だけお願い。余計なことはしなくていいよ。']),days:ri(2,3)+(h>8?1:0),ttl:2,cost:0}}
+function newAuction(){const t=pick(Object.keys(CARS)),c=newCar(t,ri(2,4),.5);const n=faults(c).length;return{id:++S.seq,c,p:r1k(CARS[t].v*(1-.15*n)*(.72+R()*.3))}}
+function carValue(c){const v=CARS[c.t].v;let x=v*(1-.15*faults(c).length-.15*hidden(c).filter(()=>c.chk).length);for(const s in SLOT){const y=c.sl[s];if(y.id&&P[y.id].p>20000)x+=P[y.id].p*.8*y.q}return r1k(x+combos(c).length*30000)}
+function usedLot(){const L=lvl();return Array.from({length:3},()=>{const x=pick(PARTS.filter(x=>x.lv<=Math.min(4,L+1)&&Object.keys(x.e).length)),q=ri(6,9)/10;return{uid:++S.seq,id:x.id,q,p:r1k(x.p*(.3+q*.25)),bad:R()<(1.05-q)*.6}})}
+function roll(){S.news=R()<.6?pick(NEWS):null;for(const x of PARTS){const o=S.mk[x.id]||1;S.mk[x.id]=Math.min(1.25,Math.max(.78,o+(1-o)*.4+(R()-.5)*.22))}
+ if(S.news?.s)PARTS.filter(x=>x.s===S.news.s).forEach(x=>S.mk[x.id]=S.news.m*(.96+R()*.08));
+ S.used=usedLot();S.offers=S.offers.filter(o=>--o.ttl>0);const n=Math.max(1,2+(lvl()>=2?1:0)+(has('sign')?1:0)+(S.news?.c||0));
+ for(let i=0;i<n&&S.offers.length<6;i++){const o=newOffer();if(o)S.offers.push(o)}
+ if(S.day%2===1||!S.auc.length)S.auc=[newAuction(),newAuction()]}
+function fresh(){S={v:1,day:1,cash:220000,rep:0,h:10,seq:0,mk:{},inv:[],offers:[],jobs:[],auc:[],used:[],up:{},love:{},book:{},claims:[],news:null,sel:0,tab:'desk',f:'eng',done:0,best:0,loan:0,end:false,over:false,snd:true,ths:shuffle(['eco','spd','sty']),log:{in:0,out:0},entry:null};roll();S.news=null;
+ while(S.offers.length<3)S.offers.push(newOffer())}
+function rate(j,bill){const st=stats(j.c),g=Object.entries(j.goals);let perf=g.length?g.reduce((a,[k,t])=>a+Math.max(-.4,Math.min(.15,st[k]/t-1)),0)/g.length:.05;
+ let x=3+perf*(perf<0?14:9)+(1-bill/j.budget)*5-g.filter(([k,t])=>st[k]<t).length*.5-faults(j.c).length*1.3-(S.day>j.due?.8:0)+(j.td?.b||0);return Math.max(1,Math.min(5,x))}
+// 直し残しや要望に届かない分だけ、請求できる上限が下がる
+const payMax=j=>{const st=stats(j.c);let m=1-.35*faults(j.c).length;for(const[k,t]of Object.entries(j.goals))if(st[k]<t)m-=.25+Math.min(.35,(1-st[k]/t)*1.5);return r1k(j.budget*(m>=1?1.15:Math.max(.1,m)))};
+// 試運転の物理。速さ→加速と最高速、安全→止まる力
+const TD={len:200,h:.5,acc:s=>3+s.spd*.06,top:s=>24+s.spd*.22,dec:s=>5+s.safe*.07,t100:s=>27.8/TD.acc(s),b100:s=>27.8**2/2/TD.dec(s),km:s=>6+s.eco*.2};
+const sellV=j=>r1k(carValue(j.c)*(1+(j.td?.b||0)/8));
+const spend=n=>{S.cash-=n;S.log.out+=n},earn=n=>{S.cash+=n;S.log.in+=n};
+/* 操作：成功なら文字列以外、失敗なら理由の文字列を返す */
+const A={
+ accept(id){if(S.jobs.length>=bays())return'リフトが空いていません';const i=S.offers.findIndex(o=>o.id===id),o=S.offers[i];S.offers.splice(i,1);o.due=S.day+o.days;if(has('scan'))reveal(o.c);o.o0=stats(o.c);S.jobs.push(o);S.sel=S.jobs.length-1},
+ buy(id){const c=price(id);if(S.cash<c)return'お金が足りません';if(S.inv.length>=cap())return'部品棚がいっぱいです';spend(c);S.inv.push({uid:++S.seq,id,q:1,p:c})},
+ buyUsed(u){const i=S.used.findIndex(x=>x.uid===u),x=S.used[i];if(S.cash<x.p)return'お金が足りません';if(S.inv.length>=cap())return'部品棚がいっぱいです';spend(x.p);S.used.splice(i,1);S.inv.push({...x,used:true})},
+ sellPart(u){const i=S.inv.findIndex(x=>x.uid===u);earn(r1k(S.inv[i].p*.5));S.inv.splice(i,1)},
+ install(j,id,u){const x=P[id],h=hrs(x.h);if(S.h<h)return'今日の作業時間が足りません';let it;
+  if(u){const i=S.inv.findIndex(y=>y.uid===u);it=S.inv.splice(i,1)[0]}else{const c=price(id);if(S.cash<c)return'お金が足りません';spend(c);it={id,q:1,p:c}}
+  S.h-=h;j.td=null;j.cost+=it.p;if(it.bad){return{bad:1}}
+  const sl=j.c.sl[x.s],old=sl.it,before=combos(j.c).length;if(old&&S.inv.length<cap()){S.inv.push(old);j.cost-=old.p}
+  j.c.sl[x.s]={id,q:it.q,br:false,hid:false,it:{...it,uid:it.uid||++S.seq}};
+  const now=combos(j.c);if(now.length>before){const k=now.find(k=>k.need.includes(id));const first=!S.book[k.id];S.book[k.id]=1;return{combo:k,first}}},
+ fix(j,s){const h=hrs(3);if(S.h<h)return'今日の作業時間が足りません';if(S.cash<4000)return'お金が足りません';S.h-=h;j.td=null;spend(4000);j.cost+=4000;j.c.sl[s].br=false},
+ check(j){if(S.h<1)return'今日の作業時間が足りません';S.h-=1;const found=reveal(j.c);if(found.length)j.td=null;return{found}},
+ drive(j){if(S.h<TD.h)return'今日の作業時間が足りません';S.h-=TD.h},
+ driven(j,gap,auto){const g=Math.abs(gap),b=auto?.2:g<=2?.4:g<=8?.2:.05;let found=[];if(hidden(j.c).length&&R()<.6)found=reveal(j.c);j.td={b,gap};return{b,found}},
+ deliver(j,bill){bill=Math.min(bill,payMax(j));const st=Math.round(rate(j,bill)*2)/2,p=PP[j.who];earn(bill);const d=Math.round((st-2.8)*1.7*10)/10,l0=lvl();S.rep=Math.max(0,S.rep+d);S.done++;S.best=Math.max(S.best,bill-j.cost);
+  if(hidden(j.c).length&&R()<.7)S.claims.push({who:j.who,amt:r1k(bill*.25),s:hidden(j.c)[0]});let gift=0;
+  if(st>=4){S.love[p.id]=(S.love[p.id]||0)+1;if(S.love[p.id]===2){gift=60000;earn(gift)}}
+  S.jobs.splice(S.jobs.indexOf(j),1);S.sel=0;return{st,d,gift,up:lvl()>l0}},
+ bid(id){if(S.jobs.length>=bays())return'リフトが空いていません';const i=S.auc.findIndex(o=>o.id===id),o=S.auc[i];if(S.cash<o.p)return'お金が足りません';spend(o.p);S.auc.splice(i,1);if(has('scan'))reveal(o.c);S.jobs.push({id:o.id,own:true,o0:stats(o.c),c:o.c,cost:o.p,goals:{}});S.sel=S.jobs.length-1},
+ sellCar(j){const v=sellV(j);earn(v);S.done++;S.best=Math.max(S.best,v-j.cost);S.jobs.splice(S.jobs.indexOf(j),1);S.sel=0;if(S.entry===j.id)S.entry=null;return{v}},
+ up(id){const u=UP.find(x=>x.id===id);if(S.cash<u.p)return'お金が足りません';spend(u.p);S.up[id]=1;if(id==='mech')S.h+=6}};
+function reveal(c){const f=hidden(c);f.forEach(s=>{c.sl[s].hid=false;c.sl[s].br=true});c.chk=true;return f}
+function assets(){return S.cash+S.inv.reduce((a,x)=>a+x.p*.5,0)+S.jobs.filter(j=>j.own).reduce((a,j)=>a+carValue(j.c),0)+UP.reduce((a,u)=>a+(S.up[u.id]?u.p*.5:0),0)-S.loan}
+function grade(){const a=assets()+S.rep*4000;return a>=2700000?'S':a>=1900000?'A':a>=1300000?'B':a>=700000?'C':'D'}
+function endDay(){const o={lines:[],race:null,day:S.day},add=(t,n)=>o.lines.push([t,n]);
+ add('今日の売上',S.log.in);add('今日の仕入れと支払い',-S.log.out);S.cash-=4000;add('光熱費',-4000);
+ if(has('mech')){S.cash-=12000;add('整備士の給料',-12000)}
+ for(const c of S.claims){S.cash-=c.amt;S.rep=Math.max(0,S.rep-4);add(`${PP[c.who].n}さんから苦情。見落とした${SLOT[c.s]}の故障を無償修理`,-c.amt)}S.claims=[];
+ if(S.day%7===0){const e=S.jobs.find(j=>j.own&&j.id===S.entry),k=theme(),w=week();
+  if(e){const my=stats(e.c)[k],riv=[52,66,80].map((b,i)=>({n:['青空モータース','三丁目車輛','チーム銀星'][i],v:Math.round(b+(w-1)*8+(R()-.5)*8),t:pick(Object.keys(CARS)),col:pick(COL)}));
+   const all=[...riv,{n:'裏通りガレージ',v:my,t:e.c.t,col:e.c.col,me:1,c:e.c}].sort((a,b)=>b.v-a.v||(b.me?1:-1)),pos=all.findIndex(x=>x.me),pr=[150000,80000,30000,0][pos]*(1+(w-1)*.3);S.cash+=pr;S.rep+=[8,4,2,0][pos];o.race={k,all,pos,pr};add(`${CNAME[k]} ${pos+1}位の賞金`,pr)}
+  const r=rent(w);S.cash-=r;add(`第${w}週の家賃`,-r);S.entry=null}
+ S.jobs=S.jobs.filter(j=>{if(!j.own&&S.day>j.due){S.rep=Math.max(0,S.rep-6);add(`${PP[j.who].n}さんが待ちきれず車を引き取った（評判ダウン）`,0);return false}return true});S.sel=0;
+ if(S.cash<0){if(!S.loan){S.loan=200000;S.cash+=200000;add('先代の親方が貸してくれた（最後に返す）',200000)}if(S.cash<0){S.over=true}}
+ o.cash=S.cash;o.fin=S.day>=LAST&&!S.end;if(o.fin)S.end=true;
+ S.day++;S.h=maxH();S.log={in:0,out:0};if(!S.over)roll();return o}
+/* ========== 絵 ========== */
+let uid=0;
+function car(c,o={}){const k=CARS[c.t],id='c'+(++uid),s=c.sl||{},g=x=>s[x]?.id,low=/sus[13]/.test(g('sus'))?4:0,col=c.col,sp=/tire2/.test(g('tire'))||g('brk')==='brk2',suv=c.t==='suv',r=suv?19:16;
+ const wheel=x=>`<circle cx="${x}" cy="${100-r}" r="${r}" fill="#1b2127"/><circle cx="${x}" cy="${100-r}" r="${r*.62}" fill="${g('brk')==='brk2'?'#cf3229':'#8d979f'}"/><g class="wh" data-c="${x} ${100-r}">${[0,72,144,216,288].map(a=>`<rect x="${x-1.8}" y="${100-r-r*.62}" width="3.6" height="${r*.62}" fill="${sp?'#f8c933':'#e6eaec'}" transform="rotate(${a} ${x} ${100-r})"/>`).join('')}</g><circle cx="${x}" cy="${100-r}" r="3" fill="#39434c"/>`;
+ return`<svg viewBox="0 0 244 104" aria-hidden="true"><ellipse cx="120" cy="100" rx="112" ry="4" fill="#0003"/><g transform="translate(0 ${low})"><clipPath id="${id}"><path d="${k.d}"/></clipPath>
+ ${/exh2/.test(g('exh'))?'<rect x="2" y="78" width="22" height="7" rx="3" fill="#c5cdd2"/><circle cx="4" cy="81.500" r="2.500" fill="#222"/>':'<rect x="8" y="79" width="12" height="4" fill="#6b7580"/>'}
+ ${g('body')==='body2'?`<path d="M14 ${c.t==='van'?14:c.t==='kei'||c.t==='suv'||c.t==='hatch'?18:46}m-6 -16h36v5h-36zM30 ${c.t==='van'?0:c.t==='coupe'||c.t==='sedan'?34:4}h5v24h-5z" fill="#23303d"/>`:''}
+ <path d="${k.d}" fill="${col}"/><g clip-path="url(#${id})"><rect y="64" width="244" height="30" fill="#0000002e"/><path d="M0 56L244 62 244 65 0 60Z" fill="#ffffff66"/>${/body[13]/.test(g('body'))?'<path d="M60 0L84 0 44 100 16 100Z" fill="#ffffff38"/>':''}${g('body')==='body3'?'<rect x="176" y="40" width="60" height="22" fill="#23303d"/>':''}${s.body?.br?'<path d="M92 66l10-6 8 5 12-3-4 10-14 4-10-3z" fill="#7a4a2a"/><path d="M190 60l12 4-6 8z" fill="#7a4a2a"/>':''}${g('body')==='body2'?'<rect y="77" width="244" height="8" fill="#23303d"/>':''}</g>
+ <path d="${k.w}" fill="#bfe0ee"/><path d="${k.w}" fill="none" stroke="#1b2a36" stroke-width="2"/>
+ <rect x="112" y="58" width="12" height="3" rx="1.500" fill="#0006"/><rect x="${suv?214:210}" y="${suv?53:62}" width="12" height="7" rx="3" fill="#fff3b8" stroke="#0004"/><rect x="${c.t==='hatch'?20:12}" y="60" width="6" height="8" fill="#b3231b"/>
+ <circle cx="56" cy="${100-r-low}" r="${r+3}" fill="#12181d"/><circle cx="184" cy="${100-r-low}" r="${r+3}" fill="#12181d"/></g>${wheel(56)}${wheel(184)}
+ ${s.eng?.br&&!o.q?'<g fill="#8d979f"><circle class="smoke" cx="206" cy="46" r="7"/><circle class="smoke" style="animation-delay:.8s" cx="198" cy="42" r="9"/></g>':''}</svg>`}
+const face=(p,m=1)=>`<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="#d7e6f1"/>${p.f?`<path d="M12 30Q12 8 30 8T48 30L50 50 10 50Z" fill="${p.hr}"/>`:''}<path d="M8 62Q10 44 30 44T52 62Z" fill="${p.sh}"/><rect x="25" y="36" width="10" height="12" fill="${p.sk}"/><ellipse cx="30" cy="28" rx="13" ry="15" fill="${p.sk}"/><path d="M16 27Q15 10 30 10T44 27Q38 17 28 19 20 20 16 27Z" fill="${p.hr}"/><circle cx="25" cy="29" r="1.800"/><circle cx="35" cy="29" r="1.800"/><path d="M25 ${m>0?35:37}Q30 ${m>0?40:33} 35 ${m>0?35:37}" stroke="#7a2b22" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+function drawScene(){const j=S.jobs[S.sel],t=S.h/maxH(),sky=t>.6?['#8fd0ee','#dff3f7']:t>.25?['#f4a35c','#fbdf9c']:['#34456f','#8c7298'];
+ $('art').innerHTML=`<svg viewBox="0 0 480 250" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><linearGradient id="fl" x2="0" y2="1"><stop stop-color="#b9b6ad"/><stop offset="1" stop-color="#97958e"/></linearGradient></defs>
+ <rect x="-400" y="-400" width="1280" height="700" fill="#f3ead6"/><rect x="-400" y="118" width="1280" height="90" fill="#2a76b8"/><rect x="-400" y="116" width="1280" height="5" fill="#123d68"/>
+ <rect x="312" y="42" width="140" height="66" fill="url(#sk)"/><path d="M312 108L312 88 334 88 334 76 356 76 356 92 384 92 384 80 396 80 396 94 424 94 424 84 452 84 452 108Z" fill="#123d6888"/><path d="M312 42H452V108H312ZM382 42V108M312 75H452" fill="none" stroke="#123d68" stroke-width="5"/>
+ <rect x="22" y="50" width="116" height="56" fill="#c89b62"/><g fill="#39434c"><rect x="34" y="58" width="5" height="34"/><circle cx="36.500" cy="60" r="6"/><rect x="54" y="58" width="5" height="38"/><rect x="48" y="56" width="17" height="8"/><path d="M78 58h6l2 24h-10zM74 84h14v10h-14z"/></g><circle cx="114" cy="78" r="15" fill="none" stroke="#1b2127" stroke-width="8"/>
+ <rect x="-400" y="204" width="1280" height="200" fill="url(#fl)"/><path d="M-400 204H880" stroke="#123d68" stroke-width="3"/>
+ <path d="M96 236L122 214 358 214 384 236Z" fill="#f8c933"/><path d="M108 236L130 217 350 217 372 236Z" fill="#a8a59d"/>
+ <g><rect x="398" y="142" width="62" height="70" rx="4" fill="#cf3229"/><path d="M398 142h62v8h-62z" fill="#e8584f"/><path d="M404 160h50M404 176h50M404 192h50" stroke="#8f1a13" stroke-width="3"/><g fill="#f3ead6"><rect x="422" y="154" width="14" height="3"/><rect x="422" y="170" width="14" height="3"/><rect x="422" y="186" width="14" height="3"/></g></g>
+ <g fill="#1b2127"><ellipse cx="50" cy="209" rx="26" ry="8"/><ellipse cx="50" cy="197" rx="26" ry="8"/><ellipse cx="50" cy="185" rx="26" ry="8"/></g><ellipse cx="50" cy="183" rx="13" ry="4" fill="#6b7580"/>
+ ${j?`<rect x="170" y="182" width="14" height="42" fill="#51606e"/><rect x="296" y="182" width="14" height="42" fill="#51606e"/><rect x="130" y="178" width="220" height="8" fill="#f8c933"/><g transform="translate(118 76)"><g>${car(j.c).replace('<svg','<svg width="244" height="104"')}</g></g>`:'<rect x="130" y="212" width="220" height="7" fill="#d9a915"/><text x="240" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">リフトは空いています</text>'}
+ <g transform="translate(${j?92:84} 142)"><path d="M-16 74L-14 34Q0 24 14 34L16 74Z" fill="#123d68"/><rect x="-14" y="72" width="11" height="10" fill="#1b2127"/><rect x="3" y="72" width="11" height="10" fill="#1b2127"/><circle cy="14" r="13" fill="#f0c49c"/><path d="M-14 11Q-13-3 0-3T14 11L21 13 21 15-14 14Z" fill="#cf3229"/><circle cx="4" cy="17" r="1.700"/><circle cx="10" cy="17" r="1.700"/><g class="wrench" style="transform-origin:10px 40px"><path d="M8 38L30 28" stroke="#123d68" stroke-width="9" stroke-linecap="round"/><circle cx="31" cy="27" r="5" fill="#f0c49c"/><path d="M31 30L36 10" stroke="#8d979f" stroke-width="4"/><circle cx="37" cy="8" r="5" fill="none" stroke="#8d979f" stroke-width="4"/></g></g></svg>`}
+/* ========== 画面 ========== */
+const $=i=>document.getElementById(i);
+const fx=e=>Object.entries(e).map(([k,v])=>`<span class="${v>0?'up':'bad'}">${STAT[k]} ${v>0?'+':''}${Math.round(v)}</span>`).join('');
+const goalTags=j=>[...Object.entries(j.goals).map(([k,v])=>`<span class="up">${STAT[k]} ${v}以上</span>`),...faults(j.c).map(s=>`<span class="bad">${SLOT[s]}：${FAULT[s]}</span>`)].join('');
+function hint(){const j=S.jobs[S.sel];if(S.news&&S.tab==='shop')return S.news.t;if(!S.jobs.length)return S.offers.length?'受付で、引き受ける依頼を選びましょう':'今日の依頼はここまで。閉店して明日へ';
+ if(j.own)return faults(j.c).length?'自分の車です。直して売るか、大会に出しましょう':`いま売れば${yen(sellV(j))}。7日ごとの大会にも出せます`;
+ if(S.day>=j.due)return S.day>j.due?'期限を過ぎています。今日中に納車を！':`${PP[j.who].n}さんの車は今日が納期です`;
+ const st=stats(j.c),ok=Object.entries(j.goals).every(([k,v])=>st[k]>=v);if(faults(j.c).length)return'故障した箇所をタップして直しましょう';if(!ok)return'要望の数値に届くパーツを付けましょう';return !j.td?'仕上がりました。試運転で走りを確かめましょう':j.c.chk?'準備完了。請求額を決めて納車へ':'納車の前に点検すると、隠れた故障が見つかるかも'}
+function render(){const L=lvl(),nx=RANK[L+1];
+ $('top').innerHTML=`<h1>裏通りガレージ</h1><div>日付<b class="num">${S.day}日目${S.day<=LAST?`/${LAST}`:''}</b></div><div>所持金<b class="num">${yen(S.cash)}</b></div><div>残り作業<b class="num">${S.h}時間</b></div><div>評判<b class="num">${Math.round(S.rep)}${nx?`/${nx.r}`:''}</b></div><button data-a="menu">メニュー</button>`;
+ $('hint').textContent=hint();drawScene();
+ $('nav').innerHTML=[['desk','受付',S.offers.length],['work','作業',S.jobs.length],['shop','仕入れ',0],['firm','お店',0]].map(([k,n,c])=>`<button data-a="tab" data-v="${k}" aria-current="${S.tab===k}">${n}${c?`<i>${c}</i>`:''}</button>`).join('')+'<button class="go" data-a="end">閉店する</button>';
+ $('main').innerHTML=V[S.tab]();save()}
+const V={
+desk(){const full=S.jobs.length>=bays();return`<h2 class="t">今日の依頼</h2>${full?'<p class="lead">リフトが満車です。納車すると次を預かれます。</p>':''}${S.offers.map(o=>{const p=PP[o.who],h=S.love[p.id]||0;return`<article class="slip"><div class="who">${face(p)}<div style="flex:1"><h3>${p.n}</h3><div class="sm">${p.r}${h?`・常連 ${'♥'.repeat(Math.min(3,h))}`:''}</div></div><div class="mini">${car(o.c,{q:1})}<div class="sm" style="text-align:center">${CARS[o.c.t].n}</div></div></div><p class="say">「${o.q}」</p><div class="tags">${goalTags(o)}</div><div class="row"><div><span class="sm">予算</span> <span class="yen num">${yen(o.budget)}</span><div class="sm">納期 ${o.days}日後${o.ttl<2?'・今日まで':''}</div></div><button class="go" data-a="accept" data-v="${o.id}" ${full?'disabled':''}>引き受ける</button></div></article>`}).join('')||'<p class="lead">依頼はもうありません。</p>'}
+ <h2 class="t">廃車オークション</h2><p class="lead">買い取った車は、直して売るか、7日ごとの大会に出せます。</p>${S.auc.map(o=>`<article class="slip"><div class="who"><div class="mini">${car(o.c,{q:1})}</div><div style="flex:1"><h3>${CARS[o.c.t].n}（${CARS[o.c.t].k}）</h3><div class="sm">故障なしの相場 ${yen(CARS[o.c.t].v)}</div></div></div><div class="tags">${goalTags({goals:{},c:o.c})}</div><div class="row"><span class="yen num">${yen(o.p)}</span><button data-a="bid" data-v="${o.id}" ${full||S.cash<o.p?'disabled':''}>落札する</button></div></article>`).join('')}`},
+work(){const j=S.jobs[S.sel];let h=`<div class="bays">${Array.from({length:bays()},(_,i)=>{const x=S.jobs[i];return x?`<button data-a="sel" data-v="${i}" aria-pressed="${i===S.sel}">${car(x.c,{q:1})}${x.own?'自分の車':PP[x.who].n+(x.due<=S.day?'・今日まで':`・あと${x.due-S.day}日`)}</button>`:'<div class="no">空き</div>'}).join('')}</div>`;
+ if(!j)return h+'<div class="slip"><h3>預かっている車がありません</h3><p class="sm" style="margin:6px 0 12px">受付で依頼を引き受けると、ここで作業できます。</p><button class="go" data-a="tab" data-v="desk">受付へ</button></div>';
+ const st=stats(j.c),cb=combos(j.c);
+ return h+`<div class="slip"><div class="row"><h3 style="font-size:18px">${j.own?'自分の車':PP[j.who].n+'さん'}の${CARS[j.c.t].n}</h3><span class="sm num">${j.own?'':`予算 ${yen(j.budget)}・`}かけた費用 ${yen(j.cost)}</span></div>
+ ${Object.keys(STAT).map(k=>{const g=j.goals[k];return`<div class="st"><span>${STAT[k]}</span><div class="bar ${g?'g':''} ${g&&st[k]>=g?'ok':''}"><b style="width:${Math.min(100,st[k]/1.3)}%"></b>${g?`<u style="left:${Math.min(99,g/1.3)}%"></u>`:''}</div><span class="num">${st[k]}${g?` / ${g}`:''}</span></div>`}).join('')}
+ ${cb.length?`<div class="tags">${cb.map(k=>`<span class="up">${k.n}</span>${fx(k.e)}`).join('')}</div>`:''}
+ <div class="slots">${Object.keys(SLOT).map(s=>{const x=j.c.sl[s];return`<button data-a="slot" data-v="${s}" class="${x.br?'brk':x.id?'new':''}">${SLOT[s]}<small>${x.br?FAULT[s]:x.id?P[x.id].n:'もとの部品'}</small></button>`}).join('')}</div>
+ <div class="row" style="margin-top:14px"><button class="yl" data-a="drive" ${j.td||S.h<TD.h?'disabled':''}>${j.td?`試運転済み（${j.own?'売値':'評価'}アップ）`:`試運転する（${TD.h}時間）`}</button><button data-a="check" ${j.c.chk||S.h<1?'disabled':''}>${j.c.chk?'点検済み':'点検する（1時間）'}</button>
+ ${j.own?`<button data-a="entry" ${S.day>LAST&&0?'disabled':''}>${S.entry===j.id?'大会の出場を取り消す':'大会に出す'}</button><button class="go" data-a="sellcar">${yen(sellV(j))}で売る</button>`:'<button class="go" data-a="bill">請求して納車</button>'}</div>${j.own&&S.entry===j.id?`<p class="sm" style="margin-top:8px">${week()*7}日目の${CNAME[theme()]}に出場予定。閉店までこの車を残しておいてください。</p>`:''}</div>`},
+shop(){const L=lvl();return`<h2 class="t">パーツ問屋</h2><p class="lead">${S.news?S.news.t+' ':''}安い日に買い置きすると利益が増えます。</p><div class="seg">${Object.entries(SLOT).map(([k,n])=>`<button data-a="f" data-v="${k}" aria-pressed="${S.f===k}">${n}</button>`).join('')}</div><div class="slip">${PARTS.filter(x=>x.s===S.f).map(x=>{const lock=x.lv>L,p=price(x.id),d=Math.round((p/x.p-1)*100),n=S.inv.filter(i=>i.id===x.id).length;return`<div class="part"><div><h3>${x.n}</h3><div class="tags">${fx(x.e)||'<span>故障を直す基本部品</span>'}<span>${hrs(x.h)}時間</span>${n?`<span>在庫 ${n}</span>`:''}${lock||!d?'':`<span class="${d>0?'bad':'up'}">相場より${Math.abs(d)}%${d>0?'高い':'安い'}</span>`}</div></div>${lock?`<span class="sm">評判${RANK[x.lv].r}で<br>入荷</span>`:`<button data-a="buy" data-v="${x.id}" ${S.cash<p||S.inv.length>=cap()?'disabled':''}>${yen(p)}<br>仕入れる</button>`}</div>`}).join('')}</div>
+ <h2 class="t">中古部品の掘り出し物</h2><p class="lead">安いかわりに効果は控えめ。状態が悪いほど、付けたときに不良品とわかることがあります。</p><div class="slip">${S.used.map(x=>`<div class="part"><div><h3>${P[x.id].n}</h3><div class="tags"><span>状態 ${x.q*100|0}%</span><span>${SLOT[P[x.id].s]}</span>${fx(eff(x.id,x.q))}</div></div><button data-a="buyused" data-v="${x.uid}" ${S.cash<x.p||S.inv.length>=cap()?'disabled':''}>${yen(x.p)}<br>買う</button></div>`).join('')||'<p class="sm">今日は売り切れです。</p>'}</div>
+ <h2 class="t">部品棚（${S.inv.length}/${cap()}）</h2><div class="slip">${S.inv.map(x=>`<div class="part"><div><h3>${P[x.id].n}</h3><span class="sm">${SLOT[P[x.id].s]}${x.used?`・中古 ${x.q*100|0}%`:''}・仕入れ ${yen(x.p)}</span></div><button data-a="sellpart" data-v="${x.uid}">${yen(r1k(x.p*.5))}で手放す</button></div>`).join('')||'<p class="sm">在庫はありません。</p>'}</div>`},
+firm(){const L=lvl(),nx=RANK[L+1],k=theme();return`<h2 class="t">お店の状況</h2><div class="slip"><h3 class="big" style="font-size:22px">${RANK[L].n}</h3><p class="sm">${nx?`評判あと${Math.ceil(nx.r-S.rep)}で「${nx.n}」。新しいパーツと大きな依頼が増えます。`:'最高ランクに到達しました。'}</p><div class="bar g ok" style="margin:10px 0"><b style="width:${nx?(S.rep-RANK[L].r)/(nx.r-RANK[L].r)*100:100}%"></b></div>
+ <div class="led"><span>次の家賃（${week()*7}日目の閉店時）</span><b class="num">${yen(rent(week()))}</b></div><div class="led"><span>次の大会（${week()*7}日目）</span><b>${CNAME[k]}・${STAT[k]}勝負</b></div><div class="led"><span>納車と販売</span><b>${S.done}台</b></div>${S.loan?`<div class="led"><span>親方への借り</span><b>${yen(S.loan)}</b></div>`:''}</div>
+ <h2 class="t">設備と人</h2><div class="slip">${UP.map(u=>`<div class="part"><div><h3>${u.n}</h3><span class="sm">${u.d}</span></div>${has(u.id)?'<b class="sm">導入済み</b>':`<button data-a="up" data-v="${u.id}" ${S.cash<u.p?'disabled':''}>${yen(u.p)}</button>`}</div>`).join('')}</div>
+ <h2 class="t">相性ノート（${Object.keys(S.book).length}/${COMBO.length}）</h2><p class="lead">決まった3つの部品がそろうと、性能がさらに伸びます。</p><div class="slip">${COMBO.map(c=>S.book[c.id]?`<div class="part"><div><h3>${c.n}</h3><span class="sm">${c.need.map(i=>P[i].n).join('、')}</span><div class="tags">${fx(c.e)}</div></div></div>`:`<div class="part"><div><h3>まだ見つけていない組み合わせ</h3><span class="sm">ヒント：${c.hint}</span></div></div>`).join('')}</div>
+ <h2 class="t">お客さん</h2><div class="slip">${PEOPLE.map(p=>`<div class="part">${`<div style="flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden">${face(p)}</div>`}<div><h3>${p.n}</h3><span class="sm">${p.r}・${p.w.map(w=>STAT[w]).join('と')}を重視</span></div><b style="color:var(--red)">${'♥'.repeat(Math.min(3,S.love[p.id]||0))||'<span class="sm">まだ常連でない</span>'}</b></div>`).join('')}</div>`}};
+/* ========== ダイアログ ========== */
+let after=null;
+function show(html,then){after=then||null;$('dl').innerHTML=html;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+function shut(){const f=after;after=null;$('dlg').close();if(f)f()}
+$('dlg').addEventListener('cancel',e=>{e.preventDefault();shut()});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&!after)shut()});
+const OK=(t='とじる')=>`<div class="acts"><button class="go" data-a="shut">${t}</button></div>`;
+function pop(t){const p=$('pop');p.textContent=t;p.className='';void p.offsetWidth;p.className='on';$('art').className='';void p.offsetWidth;$('art').className='work'}
+let ac;function snd(k){if(!S.snd)return;try{ac=ac||new AudioContext();ac.resume();const seq={work:[[180,.05],[240,.05],[180,.05]],cash:[[880,.08],[1320,.18]],good:[[660,.1],[880,.1],[1100,.2]],bad:[[220,.15],[160,.25]]}[k];let t=ac.currentTime;for(const[f,d]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type=k==='work'?'square':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch{}}
+function slotSheet(s){const j=S.jobs[S.sel],x=j.c.sl[s],now=stats(j.c),L=lvl();
+ const diff=(id,q)=>{const c=JSON.parse(JSON.stringify(j.c));c.sl[s]={id,q,br:false};const n=stats(c),d={};for(const k in n)if(n[k]!==now[k])d[k]=n[k]-now[k];return fx(d)||'<span>数値は変わらない</span>'};
+ const inv=S.inv.filter(i=>P[i.id].s===s),btn=(a,p,h,t)=>`<button class="${p==null?'yl':'go'}" ${a} ${S.h<h||(p!=null&&S.cash<p)?'disabled':''}>${t}</button>`;
+ show(`<h2>${SLOT[s]}</h2><p class="sm">${x.br?FAULT[s]+'。直すか、新しい部品に交換します。':x.id?`${P[x.id].n}を装着中`:'もとの部品のままです。'} 残り${S.h}時間・${yen(S.cash)}</p>
+ ${x.br?`<div class="part"><div><h3>手作業で修理</h3><div class="tags"><span>${hrs(3)}時間</span><span class="up">部品代を節約</span></div></div>${btn('data-a="fix" data-v="'+s+'"',4000,hrs(3),yen(4000)+'<br>修理')}</div>`:''}
+ ${inv.map(i=>`<div class="part"><div><h3>${P[i.id].n}（在庫${i.used?'・中古':''}）</h3><div class="tags"><span>${hrs(P[i.id].h)}時間</span>${diff(i.id,i.q)}</div></div>${btn(`data-a="inst" data-v="${i.id}" data-u="${i.uid}"`,null,hrs(P[i.id].h),'付ける')}</div>`).join('')}
+ ${PARTS.filter(p=>p.s===s&&p.lv<=L&&p.id!==x.id).map(p=>`<div class="part"><div><h3>${p.n}</h3><div class="tags"><span>${hrs(p.h)}時間</span>${diff(p.id,1)}</div></div>${btn(`data-a="inst" data-v="${p.id}"`,price(p.id),hrs(p.h),yen(price(p.id))+'<br>買って付ける')}</div>`).join('')}
+ <div class="acts"><button data-a="shut">とじる</button></div>`)}
+const starTxt=n=>`<span class="sr" role="img" aria-label="星${n}"><i style="width:${n*20}%">★★★★★</i>★★★★★</span>`;
+/* 試運転：発進したら、ブレーキを長押しして停止線で止める */
+let tdOff=null;
+function driveSheet(){const j=S.jobs[S.sel],st=stats(j.c),old=j.o0;
+ const tree=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="56"><path d="M0 56V26h44V56zM52 56V12h34V56zM150 56V20h58V56z" fill="#f3ead6"/><path d="M-4 27l26-15 26 15zM146 21l33-13 33 13z" fill="#cf3229"/><path d="M58 20h8v8h-8zM72 20h8v8h-8zM58 36h8v8h-8zM72 36h8v8h-8zM162 30h14v12h-14zM184 30h14v12h-14zM14 34h14v12H14z" fill="#2a76b8"/><path d="M112 34h5v22h-5zM236 34h5v22h-5z" fill="#6b4a2e"/><circle cx="114" cy="24" r="16" fill="#3f8f5a"/><circle cx="238" cy="26" r="14" fill="#4fa268"/></svg>'),hill=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="74"><path d="M0 74V50Q50 8 110 40T220 30 320 44 400 50V74z" fill="#6fb3cf"/></svg>');
+ const fans=Math.min(7,Math.max(0,Math.round((st.sty-25)/11))),fan=i=>{const c=COL[i%COL.length],u=i<fans;return`<svg class="fan ${u?'up':''}" style="animation-delay:${i*.09}s" viewBox="0 0 22 36"><path d="M5 36L6 17Q11 13 16 17L17 36Z" fill="${c}"/>${u?`<path d="M6 19L2 7M16 19L20 7" stroke="${c}" stroke-width="3.500" stroke-linecap="round"/>`:''}<circle cx="11" cy="9" r="6" fill="#f0c49c"/><path d="M5 9Q5 2 11 2T17 9Q11 5 5 9Z" fill="#3a2a20"/></svg>`};
+ show(`<h2>試運転</h2><p class="sm">ブレーキを長押しして、白い停止線で止めてください。±2メートル以内なら${j.own?'売値':'お客さんの評価'}が大きく上がります。</p>
+ <div class="td" id="td"><div class="hill" style="background:url('data:image/svg+xml,${hill}') repeat-x"></div><div class="town" style="background:url('data:image/svg+xml,${tree}') repeat-x"></div><div class="walk"></div><div class="road"></div><div class="dash"></div><div class="line"></div>${[100,50].map(n=>`<div class="sg" data-m="${n}">あと${n}m</div>`).join('')}${Array.from({length:7},(_,i)=>fan(i)).join('')}${old?`<div class="cr gh">${car({t:j.c.t,col:'#e9ecee'},{q:1})}</div><div class="gl"></div>`:''}<div class="cr me">${car(j.c)}</div></div>
+ <div class="row"><span class="yen num" id="tv">時速 0km</span><span class="num" id="tr" style="font-weight:700">停止線まで ${TD.len}m</span></div>
+ <div class="trk" aria-hidden="true"><b style="left:${TD.len/2.4}%"></b><u id="tp" style="left:0"></u><i id="tm" style="left:0"></i></div><p class="sm">黄色の印は、いま踏むと止まる位置です。</p>
+ <div id="tb"><button class="go pad" id="pad">発進する</button><div class="acts"><button data-a="shut">やめる</button><button id="auto">おまかせで走る</button></div></div>`,()=>{tdOff?.();render()});
+ const q=c=>[...$('td').querySelectorAll(c)],K=6,me=q('.me')[0],gh=q('.gh')[0],gl=q('.gl')[0],line=q('.line')[0],wh=q('.me .wh'),pad=$('pad'),fs=q('.fan'),sg=q('.sg'),hillE=q('.hill')[0],town=q('.town')[0],dash=q('.dash')[0];
+ const p={x:0,v:0},g={x:0,v:0,f:false};let on=false,auto=false,brake=false,braked=false,raf=0,last=0,hx;
+ const step=(o,s,dt,b)=>{o.v=b?Math.max(0,o.v-TD.dec(s)*dt):Math.min(TD.top(s),o.v+TD.acc(s)*(1-.45*o.v/TD.top(s))*dt);o.x+=o.v*dt};
+ const need=(o,s)=>o.v*o.v/2/TD.dec(s);
+ const draw=()=>{const W=$('td').clientWidth,x0=Math.min(60,W*.12),nose=x0+110,at=m=>nose+(m-p.x)*K,tx=(e,v)=>e.style.transform=`translateX(${v.toFixed(1)}px)`;
+  tx(line,at(TD.len));sg.forEach(e=>tx(e,at(TD.len-e.dataset.m)));fs.forEach((e,i)=>tx(e,at(TD.len-34+i*9)));
+  hillE.style.backgroundPositionX=-p.x*K*.15+'px';town.style.backgroundPositionX=-p.x*K*.6+'px';dash.style.backgroundPositionX=(-p.x*K)%60+'px';
+  me.style.transform=`translateX(${x0}px) rotate(${!on||!p.v?0:brake?1.6:-1.4*(1-p.v/TD.top(st))}deg)`;wh.forEach(e=>e.setAttribute('transform',`rotate(${(p.x*70)%360} ${e.dataset.c})`));
+  if(gh){tx(gh,x0+(g.x-p.x)*K);const d=Math.round(p.x-g.x);gl.textContent=Math.abs(d)<3?'白い車：預かった時の走り':`預かった時より ${Math.abs(d)}m ${d>0?'前':'後ろ'}`}
+  $('tv').textContent=`時速 ${Math.round(p.v*3.6)}km`;const d=TD.len-p.x;$('tr').textContent=d>=0?`停止線まで ${d.toFixed(d<20?1:0)}m`:`${(-d).toFixed(1)}m 行きすぎ`;
+  $('tm').style.left=Math.min(100,p.x/2.4)+'%';$('tp').style.left=Math.min(100,(p.x+need(p,st))/2.4)+'%'};
+ const fin=()=>{tdOff();const gap=p.x-TD.len,r=A.driven(j,gap,auto);save();draw();const a=Math.abs(gap),ok=r.b>=.4;snd(r.found.length?'bad':ok?'good':'cash');
+  $('tb').innerHTML=`<p class="big" style="font-size:22px">${auto?'無事に走り終えました':ok?'ぴたり停止！':a<=8?'まずまずの停止':gap>0?'停止線をオーバー':'手前で止まりました'}</p><p class="sm">${auto?'':`停止線から ${a.toFixed(1)}m。`}${j.own?`売値が${(r.b/8*100).toFixed(1)}%アップ`:`納車の評価が星${r.b}ぶんアップ`}。パーツを替えると取り直しになります。</p>${r.found.length?`<p style="color:#8f1a13;font-weight:700">走行中に異常を発見。${SLOT[r.found[0]]}：${FAULT[r.found[0]]}</p>`:''}
+  <div class="cmp"><span class="sm">走りの記録</span><b class="sm">預かった時</b><b class="sm">いま</b>${[['時速100kmまで',s=>TD.t100(s).toFixed(1)+'秒'],['止まる距離',s=>TD.b100(s).toFixed(0)+'m'],['燃費',s=>TD.km(s).toFixed(1)+'km/L']].map(([n,f])=>`<span>${n}</span><b class="num">${old?f(old):'－'}</b><b class="num" style="color:var(--red)">${f(st)}</b>`).join('')}<span>沿道の声援</span><b class="num">${old?Math.min(7,Math.max(0,Math.round((old.sty-25)/11)))+'人':'－'}</b><b class="num" style="color:var(--red)">${fans}人</b></div>${OK('作業に戻る')}`;$('dlg').scrollTop=9999};
+ const loop=t=>{let dt=Math.min(.05,(t-last)/1000||0);last=t;for(let n=0;n<4;n++){const h=dt/4;if(auto)brake=need(p,st)>=TD.len-p.x-.3;if(p.x>TD.len+25)brake=true;if(brake)braked=true;
+   if(brake||!braked)step(p,st,h,brake);else{p.v=Math.max(0,p.v-1.2*h);p.x+=p.v*h}
+   if(gh&&!(g.f&&!g.v)){if(need(g,old)>=TD.len-g.x)g.f=true;step(g,old,h,g.f)}}
+  draw();if(braked&&p.v<=0){fin();return}raf=requestAnimationFrame(loop)};
+ tdOff=()=>{cancelAnimationFrame(raf);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('blur',up);on=false;tdOff=null};
+ const go=a=>{if(on)return;if(err(A.drive(j)))return;on=true;auto=a;j.td=null;save();pad.textContent=a?'おまかせ走行中':'ブレーキ（長押し）';pad.disabled=a;$('tb').querySelector('.acts').style.visibility='hidden';snd('work');last=performance.now();raf=requestAnimationFrame(loop)};
+ const down=e=>{e.preventDefault();if(!on)return go(false);if(!auto){brake=true;pad.classList.add('on')}},up=()=>{if(!auto)brake=false;pad.classList.remove('on')};
+ pad.addEventListener('pointerdown',down);pad.addEventListener('contextmenu',e=>e.preventDefault());pad.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)down(e)});pad.addEventListener('keyup',up);
+ addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('blur',up);$('auto').onclick=()=>go(true);draw()}
+function billSheet(){const j=S.jobs[S.sel],b=j.budget,mx=payMax(j),mn=Math.min(r1k(b*.4),r1k(mx*.5)),v=Math.min(mx,r1k(b*.9));show(`<h2>いくら請求する？</h2><p class="sm">予算 ${yen(b)}・かけた費用 ${yen(j.cost)}</p><div style="display:flex;gap:14px;align-items:center;margin:10px 0"><div id="bf" style="width:72px;flex:none"></div><div><div class="stars" id="bs"></div><div class="sm" id="bt"></div></div></div><label for="bill" class="sm">請求額</label><div class="row"><span class="yen num" id="bv" style="font-size:28px"></span><span id="bp" style="font-weight:700"></span></div><input type="range" id="bill" min="${mn}" max="${mx}" step="1000" value="${v}">
+ ${faults(j.c).length?'<p style="color:#8f1a13;font-weight:700">直っていない故障があります。</p>':''}${mx<b?'<p class="sm">要望どおりに仕上がっていないので、予算いっぱいは払ってもらえません。</p>':''}${j.c.chk?'':'<p class="sm">点検がまだです。隠れた故障があると、あとで苦情と返金になります。</p>'}<div class="acts"><button data-a="shut">まだ作業する</button><button class="go" data-a="deliver">納車する</button></div>`);
+ const f=()=>{const n=+$('bill').value,s=Math.round(rate(j,n)*2)/2,p=n-j.cost;$('bv').textContent=yen(n);$('bs').innerHTML=starTxt(s);$('bp').textContent=(p<0?'赤字 ':'利益 ')+yen(p);$('bp').style.color=p<0?'#8f1a13':'#0d4a73';$('bt').textContent=s>=4?'大満足。常連になってくれそう':s>=3?'納得してくれる':'不満。評判が下がる';$('bf').innerHTML=face(PP[j.who],s>=3?1:-1)};$('bill').oninput=f;f()}
+function dayReport(o){const sum=()=>show(`<h2>${o.day}日目の帳簿</h2>${o.lines.filter(l=>l[1]||/引き取/.test(l[0])).map(([t,n])=>`<div class="led"><span>${t}</span><b class="num" style="color:${n<0?'#8f1a13':'inherit'}">${n?yen(n):''}</b></div>`).join('')}<div class="led" style="border-top:3px solid"><b>手元のお金</b><b class="num yen">${yen(o.cash)}</b></div>${S.over||!S.news?'':`<p style="margin-top:12px"><b>明日のニュース</b><br>${S.news.t}</p>`}${OK(S.over||o.fin?'結果を見る':'明日へ')}`,()=>S.over||o.fin?result():render());
+ if(!o.race)return sum();const r=o.race,mx=r.all[0].v;snd(r.pos?'cash':'good');show(`<h2>${CNAME[r.k]}</h2><p class="sm">${STAT[r.k]}の高さで勝負</p>${r.all.map(x=>`<div class="lane"><span ${x.me?'style="font-weight:900;color:var(--red)"':''}>${x.n} ${x.v}</span>${car(x.c||{t:x.t,col:x.col},{q:1}).replace('<svg',`<svg style="left:calc((100% - 84px)*${Math.max(.08,x.v/mx).toFixed(2)})"`)}</div>`).join('')}<p class="big" style="font-size:22px;margin-top:14px">${r.pos+1}位${r.pr?`　賞金 ${yen(r.pr)}`:''}</p>${OK('帳簿へ')}`,sum)}
+function result(){const g=grade();if(S.over){show(`<h2>店をたたむことになりました</h2><p>${S.day-1}日目、支払いができなくなりました。${S.done}台を世に送り出しています。</p><p class="sm">部品交換を減らして手作業の修理を増やすと、序盤のお金が残りやすくなります。</p><div class="acts"><button class="go" data-a="new">もう一度はじめる</button></div>`,()=>result());return}
+ snd('good');show(`<h2>${LAST}日間の営業が終わりました</h2><p class="big" style="font-size:72px;line-height:1.1;color:var(--red)">${g}<span style="font-size:20px;color:var(--ink)"> ランク</span></p><div class="led"><span>店の資産</span><b class="num">${yen(assets())}</b></div><div class="led"><span>評判</span><b>${Math.round(S.rep)}（${RANK[lvl()].n}）</b></div><div class="led"><span>送り出した車</span><b>${S.done}台</b></div><div class="led"><span>1台の最高利益</span><b class="num">${yen(S.best)}</b></div><div class="led"><span>見つけた相性</span><b>${Object.keys(S.book).length}/${COMBO.length}</b></div><div class="acts"><button data-a="new">最初から</button><button class="go" data-a="shut">営業を続ける</button></div>`,render)}
+function intro(){show(`<h2>先代から、裏通りの小さな整備工場をまかされました</h2><p>${LAST}日間で、評判の店に育ててください。</p><ol><li><b>受付</b>で依頼を引き受ける</li><li><b>作業</b>で故障を直し、要望の数値までチューニング</li><li><b>試運転</b>で走りを確認。停止線にぴたりと止めると評価アップ</li><li>請求額を決めて納車。安くすれば評判、高くすれば利益</li><li>時間を使い切ったら<b>閉店</b>。7日ごとに家賃と大会</li></ol><p class="sm">手作業の修理は安いけれど時間がかかり、部品交換は早いけれどお金がかかります。</p>${OK('店を開ける')}`)}
+const err=r=>typeof r==='string'&&(pop(r),snd('bad'),true);
+const H={
+ tab(v){S.tab=v;$('main').scrollTop=0},f(v){S.f=v},sel(v){S.sel=+v},shut(){shut();return 1},
+ accept(v){if(err(A.accept(+v)))return 1;S.tab='work';$('main').scrollTop=0;snd('cash')},bid(v){if(err(A.bid(+v)))return 1;S.tab='work';$('main').scrollTop=0;snd('cash')},
+ buy(v){if(!err(A.buy(v)))snd('cash')},buyused(v){if(!err(A.buyUsed(+v)))snd('cash')},sellpart(v){A.sellPart(+v);snd('cash')},
+ up(v){if(!err(A.up(v)))snd('good')},slot(v){slotSheet(v);return 1},bill(){billSheet();return 1},
+ fix(v){const r=A.fix(S.jobs[S.sel],v);shut();if(err(r))return;snd('work');render();pop('修理完了');return 1},
+ inst(v,d){const r=A.install(S.jobs[S.sel],v,+d.u||0);shut();if(err(r))return;render();if(r?.bad){snd('bad');pop('不良品だった…')}else if(r?.combo){snd('good');pop(r.combo.n+'！');if(r.first)show(`<h2>相性発見「${r.combo.n}」</h2><p>${r.combo.need.map(i=>P[i].n).join('、')}がそろいました。</p><div class="tags">${fx(r.combo.e)}</div>${OK('ノートに書く')}`)}else{snd('work');pop('取り付け完了')}return 1},
+ check(){const r=A.check(S.jobs[S.sel]);if(err(r))return 1;render();snd(r.found.length?'bad':'work');pop(r.found.length?`${SLOT[r.found[0]]}に故障を発見`:'異常なし');return 1},
+ drive(){driveSheet();return 1},
+ entry(){const j=S.jobs[S.sel];S.entry=S.entry===j.id?null:j.id},
+ sellcar(){const j=S.jobs[S.sel],c=j.cost,r=A.sellCar(j);snd('cash');render();pop(`利益 ${yen(r.v-c)}`);return 1},
+ deliver(){const j=S.jobs[S.sel],n=+$('bill').value,p=PP[j.who],r=A.deliver(j,n);snd(r.st>=3?'cash':'bad');show(`<div class="who">${face(p,r.st>=3?1:-1)}<div><h2 style="margin:0">${p.n}さんの評価</h2><div class="stars">${starTxt(r.st)}</div></div></div><p class="say">「${r.st>=4.5?'期待以上です！友だちにも紹介しますね。':r.st>=4?'ばっちり。またお願いします！':r.st>=3?'うん、頼んだとおりだね。ありがとう。':r.st>=2?'うーん…思っていたのと少し違うかな。':'もう、ほかの店に頼みます。'}」</p><div class="led"><span>利益</span><b class="num">${yen(n-j.cost)}</b></div><div class="led"><span>評判</span><b class="num">${r.d>0?'+':''}${r.d}</b></div>${r.gift?`<p><b>${p.n}さんが、ごひいきのお礼に${yen(r.gift)}を包んでくれました。</b></p>`:''}${r.up?`<p><b>店のランクが「${RANK[lvl()].n}」に上がりました。新しいパーツが入荷します。</b></p>`:''}${OK()}`,()=>{if(!S.jobs.length)S.tab='desk';render()});return 1},
+ end(){const late=S.jobs.filter(j=>!j.own&&j.due<=S.day);show(`<h2>今日は閉店しますか？</h2><p>残りの作業時間は${S.h}時間です。</p>${late.length?`<p style="color:#8f1a13;font-weight:700">${late.map(j=>PP[j.who].n+'さん').join('、')}の納期は${late.some(j=>j.due<S.day)?'過ぎています。引き取られてしまいます。':'今日です。遅れると評価が下がります。'}</p>`:''}${S.day%7===0?`<p>今日は家賃 ${yen(rent(week()))} の支払い日です。${S.entry?'大会にも出場します。':''}</p>`:''}<div class="acts"><button data-a="shut">まだ働く</button><button class="go" data-a="endok">閉店する</button></div>`);return 1},
+ endok(){const o=endDay();S.tab=S.jobs.length?'work':'desk';if(S.over)save();else render();dayReport(o);return 1},
+ menu(){show(`<h2>メニュー</h2><p class="sm">進み具合はこのブラウザに自動で保存されます。</p><div style="display:grid;gap:8px;margin-top:12px"><button data-a="help">遊びかた</button><button data-a="snd">効果音：${S.snd?'オン':'オフ'}</button><button data-a="ask">最初からやり直す</button><button class="go" data-a="shut">ゲームに戻る</button></div>`);return 1},
+ help(){intro();return 1},snd(){S.snd=!S.snd;save();H.menu();return 1},
+ ask(){show(`<h2>最初からやり直しますか？</h2><p>いまの店の記録は消えます。</p><div class="acts"><button data-a="shut">やめる</button><button class="go" data-a="new">やり直す</button></div>`);return 1},
+ new(){const s=S.snd;fresh();S.snd=s;after=null;$('dlg').close();render();intro();return 1}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(!H[b.dataset.a](b.dataset.v,b.dataset))render()});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function start(d){let s=d&&d.v===1?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(s&&s.v===1){S=s;render();if(S.over)result()}else{fresh();render();intro()}}
+{const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data)}
+</script>
+</body>
+</html>
