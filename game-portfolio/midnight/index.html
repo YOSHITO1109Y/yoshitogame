@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ミッドナイト・ベイライン</title>
+<meta name="claude:search" content="夜の高速道路を走る3Dレースゲーム。5種類の名車風マシンから選び、3つのコースで、ライバル7台と競うレース、タイムアタック、パトカーから逃げるカーチェイスの3モードで遊べる。難易度は4段階、隠しマシンもある。ブラウザで一人で遊べる。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Noto+Sans+JP:wght@500;700&display=swap">
+<style>
+/* 夜の高速を走る視界がそのまま画面。ナトリウム灯のオレンジを主役に、ネオンのシアンを差し色にする。夜の世界観で固定 */
+:root{--bg:#05070f;--panel:rgba(7,10,22,.86);--line:rgba(160,180,255,.18);--fg:#eaf0ff;--muted:#8e9bc4;--accent:#ff9f2e;--accent2:#3fd0ff;--danger:#ff4a5e;
+  --display:"Orbitron","Noto Sans JP",sans-serif;--body:"Noto Sans JP",system-ui,sans-serif;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);overflow:hidden;font-size:14px}
+#stage{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage canvas{display:block;width:100%;height:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+[hidden]{display:none!important}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+#hud{position:fixed;inset:0;pointer-events:none}
+#top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-block:12px}
+.big{font-family:var(--display);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.lab{font-size:11px;letter-spacing:.14em;color:var(--muted)}
+#pos{font-size:40px;color:var(--accent)}#pos small{font-size:18px;color:var(--fg)}
+#time{font-size:26px;text-align:center}
+.btns{display:flex;gap:8px;pointer-events:auto}
+.btns button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700}
+#prog{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 70px);height:4px;background:var(--line);border-radius:2px}
+em.lapTag{font-style:normal;font-size:10px;letter-spacing:.1em;margin-left:6px;padding:1px 6px;border-radius:4px;background:var(--accent2);color:#04101a;font-family:var(--display)}
+#mirror{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 84px);width:min(46vw,360px);aspect-ratio:3.4/1;transform:translateX(-50%);border-radius:10px;border:3px solid #0b0d14;box-shadow:0 0 0 1px rgba(160,180,255,.25),0 4px 14px rgba(0,0,0,.6),inset 0 0 14px rgba(0,0,0,.55);pointer-events:none}
+#btnRev{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 118px);pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;padding:12px 16px;border-radius:12px;border:1px solid #b45cff;background:rgba(40,12,70,.7);color:#f1e3ff;font-family:var(--display);font-weight:900;font-size:13px;letter-spacing:.06em}
+#btnRev.on{background:rgba(180,92,255,.7)}
+#btnRev small{opacity:.7;margin-left:4px}
+body.touch #btnRev{bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}
+#chase{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 92px);text-align:left}
+#chase .big{font-size:22px;letter-spacing:.2em;color:#ff4a5e}
+#chase.warn .big{animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+#prog i{position:absolute;top:-3px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:1px solid #000}
+#speedBox{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);text-align:center}
+#speed{font-size:54px;text-shadow:0 0 18px rgba(255,159,46,.5)}
+#speedBox .lab{margin-top:2px}
+#gear{height:6px;width:180px;margin:8px auto 0;background:var(--line);border-radius:3px;overflow:hidden}#gear i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent),var(--danger))}
+#count{position:fixed;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:min(34vw,200px);color:#fff;text-shadow:0 0 40px var(--accent);pointer-events:none}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,transparent 40%,rgba(255,40,60,.65));transition:opacity .35s}
+#dash{position:fixed;inset:auto 0 0;height:22%;pointer-events:none;background:linear-gradient(0deg,rgba(0,0,0,.92),rgba(0,0,0,0))}
+
+#touch{position:fixed;inset:auto 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);pointer-events:none}
+#touch .grp{display:flex;gap:10px}
+#touch button{pointer-events:auto;width:78px;height:78px;border-radius:50%;border:1px solid var(--line);background:rgba(8,12,26,.6);font-family:var(--display);font-weight:900;font-size:13px;touch-action:none;user-select:none;-webkit-user-select:none}
+#touch button.on{background:rgba(255,159,46,.55)}
+#tbrk.on{background:rgba(255,74,94,.6)}
+
+#menu{position:fixed;inset:0;display:flex;align-items:stretch;background:linear-gradient(90deg,rgba(5,7,15,.94) 0,rgba(5,7,15,.8) 42%,rgba(5,7,15,0) 75%)}
+.sheet{width:min(500px,100%);display:flex;flex-direction:column;min-height:0;padding-block:20px}
+.scroll{overflow-y:auto;min-height:0;flex:1;display:flex;flex-direction:column;gap:18px;padding-right:6px}
+h1{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(24px,5.6vw,34px);line-height:1.15;letter-spacing:.02em}
+h1 span{color:var(--accent)}
+.sub{margin:6px 0 0;color:var(--muted);line-height:1.6}
+h2{margin:0 0 8px;font-family:var(--display);font-size:12px;letter-spacing:.2em;color:var(--accent2)}
+.cards{display:grid;gap:8px}
+.card{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:4px}
+.card[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.card b{font-size:15px}.card small{color:var(--muted);line-height:1.5}
+.row{display:flex;align-items:center;gap:10px}
+.chip{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.4)}
+.stars{margin-left:auto;color:var(--accent);font-size:12px;letter-spacing:2px}
+.cards.diff{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.cards.diff .card{text-align:center;padding:9px 4px}.cards.diff .card b{font-size:12.5px;white-space:nowrap}
+.card[disabled]{opacity:.45;cursor:not-allowed}
+.hint{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.card.secret{border-color:#b45cff;box-shadow:0 0 14px rgba(180,92,255,.35)}
+.badge{margin-left:auto;font-family:var(--display);font-size:10px;letter-spacing:.15em;color:#fff;background:#8a3fe0;border-radius:4px;padding:2px 6px}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+.bars div{font-size:10px;color:var(--muted)}
+.bars em{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:3px;overflow:hidden}
+.bars em i{display:block;height:100%;background:var(--accent2)}
+#startBtn{margin-top:14px;border:0;border-radius:12px;padding:14px;background:var(--accent);color:#1a0f00;font-family:var(--display);font-weight:900;font-size:18px;letter-spacing:.1em}
+.keys{color:var(--muted);font-size:11px;line-height:1.7;margin:0}
+#result{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,7,15,.6)}
+.res{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;text-align:center;display:grid;gap:10px;min-width:min(340px,calc(100vw - 32px))}
+#resRank{font-size:64px;color:var(--accent)}
+.res .btns{justify-content:center}.res .btns button{padding:12px 18px;font-size:14px}
+@media (max-width:720px){
+  #menu{align-items:flex-end;background:linear-gradient(0deg,rgba(5,7,15,.96) 0,rgba(5,7,15,.9) 55%,rgba(5,7,15,0) 100%)}
+  .sheet{height:62%;padding-block:12px}
+  #speed{font-size:40px}
+  #pos{font-size:30px}#time{font-size:20px}
+  #prog{top:calc(env(safe-area-inset-top,0px) + 68px)}
+  #touch button{width:70px;height:70px}
+}
+body.touch #speedBox{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
+@media (prefers-reduced-motion:reduce){#flash{transition:none}}
+</style>
+</head>
+
+<div id="stage"></div>
+<div id="dash" hidden></div>
+<div id="flash"></div>
+<div id="hud" hidden>
+  <div id="top" class="gut">
+    <div><div class="lab">順位</div><div class="big" id="pos">1<small>/4</small></div></div>
+    <div><div class="lab" style="text-align:center">タイム</div><div class="big" id="time">0:00.0</div><div class="lab" id="lap" style="text-align:center;margin-top:4px;color:var(--accent2)" hidden></div></div>
+    <div class="btns"><button id="btnCam" type="button">視点 C</button><button id="btnMute" type="button">音 M</button><button id="btnQuit" type="button">中断</button></div>
+  </div>
+  <div id="chase" hidden><div class="lab">HIT</div><div class="big" id="hits"></div><div class="lab" id="pgap"></div></div>
+  <div id="mirror" hidden></div>
+  <button id="btnRev" type="button" hidden>空ぶかし <small>E</small></button>
+  <div id="prog"></div>
+  <div id="speedBox"><div class="big" id="speed">0</div><div class="lab">KM/H</div><div id="gear"><i></i></div></div>
+</div>
+<div id="count" hidden></div>
+<div id="touch" class="gut" hidden>
+  <div class="grp"><button id="tl" type="button">◀</button><button id="tr" type="button">▶</button></div>
+  <div class="grp"><button id="tbrk" type="button">BRAKE</button><button id="tgas" type="button">GAS</button></div>
+</div>
+<section id="menu">
+  <div class="sheet gut">
+    <div class="scroll">
+      <div><h1>ミッドナイト<span>・ベイライン</span></h1><p class="sub" id="loading">夜の高速を、全開で。読み込み中です。</p></div>
+      <div><h2>MODE</h2><div class="cards diff" id="modeList"></div><p class="hint" id="modeNote"></p></div>
+      <div><h2>COURSE</h2><div class="cards" id="courseList"></div></div>
+      <div id="diffWrap"><h2>DIFFICULTY</h2><div class="cards diff" id="diffList"></div><p class="hint" id="diffNote"></p></div>
+      <div><h2>MACHINE</h2><div class="cards" id="carList"></div></div>
+      <p class="keys">操作：← → ハンドル ／ ↑ または W アクセル ／ ↓ または S ブレーキ ／ C 視点切替 ／ M 音<br>スマホは画面下のボタンで操作します。</p>
+    </div>
+    <button id="startBtn" type="button" disabled>START</button>
+  </div>
+</section>
+<section id="result" hidden>
+  <div class="res">
+    <div class="lab">RESULT</div><div class="big" id="resRank">1</div>
+    <div id="resMsg"></div><div class="big" id="resTime" style="font-size:24px"></div>
+    <div class="btns"><button id="again" type="button">もう一度</button><button id="toMenu" type="button">メニューへ</button></div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="audio.js"></script>
+<script src="cars.js"></script>
+<script src="tracks.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+
+</html>
